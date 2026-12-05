@@ -1,7 +1,6 @@
 """Загрузка датасета German Credit (Statlog, UCI).
 
-Файл german.data: 1000 строк, 21 колонка (20 признаков + target),
-разделитель — пробел, заголовка нет.
+Файл german.data: 1000 строк, 21 колонка (20 признаков + target).
 Целевая переменная в исходнике: 1 = good, 2 = bad.
 """
 
@@ -45,12 +44,7 @@ CATEGORICAL_COLUMNS = [c for c in COLUMNS if c not in NUMERIC_COLUMNS + ["class"
 
 
 def load_german_credit(path: str | Path) -> pd.DataFrame:
-    """Загружает German Credit из raw-файла UCI.
-
-    Parameters
-    ----------
-    path : str | Path
-        Путь к german.data, например "data/raw/german.data".
+    """Загружает German Credit
 
     Returns
     -------
@@ -61,13 +55,6 @@ def load_german_credit(path: str | Path) -> pd.DataFrame:
         - категориальные оставлены как str (коды A11, A12, ...);
         - `class` закодирован как int: 1 = good, 0 = bad.
     """
-    path = Path(path)
-    if not path.exists():
-        raise FileNotFoundError(
-            f"Не найден файл {path}. Скачайте german.data с UCI "
-            f"(https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data) "
-            f"и положите в data/raw/."
-        )
 
     df = pd.read_csv(path, sep=r"\s+", header=None, names=COLUMNS)
 
