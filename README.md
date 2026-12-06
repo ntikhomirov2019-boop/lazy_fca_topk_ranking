@@ -2,7 +2,10 @@
 
 Binary classification using Lazy Formal Concept Analysis (FCA) with top-k candidate pattern ranking. Educational project.
 
-## Authors: Nikita Tikhomirov, Roman Kuznetsov
+## Authors
+
+Nikita Tikhomirov (responsible for dataset selection, EDA, descriptions, presentation and report)
+Roman Kuznetsov (responsible for technical implementation)
 
 ## Task
 
@@ -28,19 +31,35 @@ Files in `data/raw/` are **not committed** to Git (see `.gitignore`).
 ## Repository structure:
 
 lazy_fca_topk_ranking/
+
 ├── notebooks/
+
 │   ├── .gitkeep
+
 │   ├── 01_eda_german_credit.ipynb
+
 │   ├── 02_eda_tic_tac_toe.ipynb
+
 │   └── 04_topk_lazy_fca.ipynb
+
 ├── reports/
+
 │   └── .gitkeep
+
 ├── src/
+
 │   ├── __init__.py
+
 │   ├── data.py
+
 │   ├── descriptions.py
+
 │   └── plots_for_eda.py
+
 ├── .gitignore
+
 ├── README.md
+
 ├── description.gitkeep
+
 └── requirements.txt
