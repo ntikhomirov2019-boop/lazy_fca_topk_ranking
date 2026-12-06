@@ -4,8 +4,9 @@ Binary classification using Lazy Formal Concept Analysis (FCA) with top-k candid
 
 ## Authors
 
-Nikita Tikhomirov (responsible for dataset selection, EDA, descriptions, presentation and report)
-Roman Kuznetsov (responsible for technical implementation)
+Nikita Tikhomirov - dataset selection, EDA, visualization, presentation, report
+
+Roman Kuznetsov - Algorithm implementation, baselines, statistics
 
 ## Task
 
@@ -30,36 +31,29 @@ Files in `data/raw/` are **not committed** to Git (see `.gitignore`).
 
 ## Repository structure:
 
-lazy_fca_topk_ranking/
-
+```
+├── data/
+│   ├── raw/                  # Downloaded datasets (not tracked by Git)
+│   └── processed/            # split.json, intermediate artifacts
 ├── notebooks/
-
-│   ├── .gitkeep
-
 │   ├── 01_eda_german_credit.ipynb
-
 │   ├── 02_eda_tic_tac_toe.ipynb
-
-│   └── 04_topk_lazy_fca.ipynb
-
-├── reports/
-
-│   └── .gitkeep
-
+│   ├── 03_baselines.ipynb    # kNN, LogReg, DT, RF
+│   └── 04_topk_lazy_fca.ipynb # Main lazy FCA pipeline
 ├── src/
-
 │   ├── __init__.py
-
-│   ├── data.py
-
-│   ├── descriptions.py
-
-│   └── plots_for_eda.py
-
+│   ├── data.py               # Dataset loaders
+│   ├── descriptions.py       # Description space, meet, covers
+│   ├── plots_for_eda.py      # Visualization helpers
+│   ├── pattern_structure.py  # (To be added)
+│   ├── candidate_generation.py
+│   ├── ranking_metrics.py
+│   ├── topk_selection.py
+│   ├── baselines.py
+│   └── evaluation.py
+├── reports/
+│   ├── report.pdf            # Final report
+│   └── figures/              # Plots for the report
 ├── .gitignore
-
 ├── README.md
-
-├── description.gitkeep
-
 └── requirements.txt
