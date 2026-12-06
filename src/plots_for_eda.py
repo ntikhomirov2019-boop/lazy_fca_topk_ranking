@@ -201,6 +201,35 @@ def plot_all_features_by_class(df, target="class", good=1, bad=0,
     
     return fig
 
+def plot_categorical_grid(df, cols, ncols=3, figsize=(12, 10)):
+    """Grid of bar charts: value counts for each categorical feature.
+
+    Bars are sorted by level code (A11 < A12 < ...), not by frequency —
+    this makes ordinal trends visible on the x-axis.
+    """
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    nrows = int(np.ceil(len(cols) / ncols))
+    fig, axes = plt.subplots(nrows, ncols, figsize=figsize)
+    axes = np.atleast_1d(axes).ravel()
+
+    for ax, col in zip(axes, cols):
+        vc = df[col].value_counts().sort_index()
+        ax.bar(vc.index.astype(str), vc.values, color="#4C72B0")
+        ax.set_title(col, fontsize=9)
+        ax.set_ylabel("Count", fontsize=8)
+        ax.tick_params(axis="x", rotation=45, labelsize=7)
+        ax.tick_params(axis="y", labelsize=7)
+        for lbl in ax.get_xticklabels():
+            lbl.set_ha("right")
+
+    for ax in axes[len(cols):]:
+        ax.axis("off")
+
+    fig.tight_layout()
+    return fig
+
 def plot_all_categorical(df: pd.DataFrame, ncols: int = 4, figsize=(16, 12)):
     """Distribution of ALL categorical features (13 in German Credit)."""
     cols = [c for c in df.columns if df[c].dtype == object]
@@ -344,7 +373,7 @@ def plot_ttt_cells_by_class(df, target="class", ncols=3, figsize=(12, 10)):
         p_pos = np.array([(df.loc[pos_mask, col] == v).mean() for v in values])
         p_neg = np.array([(df.loc[neg_mask, col] == v).mean() for v in values])
 
-        ax.bar(x_pos - w/2, p_pos, w, color="#249B34", alpha=0.85,
+        ax.bar(x_pos - w/2, p_pos, w, color="#2EC542", alpha=0.85,
                label=f"P(val | positive), n={n_pos}")
         ax.bar(x_pos + w/2, p_neg, w, color="#C44E52", alpha=0.85,
                label=f"P(val | negative), n={n_neg}")
@@ -364,8 +393,8 @@ def plot_ttt_cells_by_class(df, target="class", ncols=3, figsize=(12, 10)):
 
     for ax in axes[len(cells):]:
         ax.axis("off")
-    axes[0].legend(fontsize=12, loc="upper right")
+    axes[0].legend(fontsize=12, loc="lower center")
     fig.suptitle(f"P(value | positive) vs P(value | negative)  "
-                 f"(positive n={n_pos}, negative n={n_neg})", fontsize=11)
+                 f"(positive n={n_pos}, negative n={n_neg})", fontsize=15)
     fig.tight_layout()
     return fig
