@@ -318,3 +318,54 @@ def plot_numeric_by_class(df, cols=None, target="class", good=1, bad=0,
                  f"(good n={n_good}, bad n={n_bad})", fontsize=11)
     fig.tight_layout()
     return fig
+
+def plot_ttt_cells_by_class(df, target="class", ncols=3, figsize=(12, 10)):
+    """Grid: P(value | positive) vs P(value | negative) for each cell.
+
+    Use this to see which cells discriminate winning vs non-winning positions.
+    """
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    cells = [c for c in df.columns if c != target]
+    nrows = int(np.ceil(len(cells) / ncols))
+    fig, axes = plt.subplots(nrows, ncols, figsize=figsize)
+    axes = np.atleast_1d(axes).ravel()
+
+    pos_mask = df[target] == 1
+    neg_mask = df[target] == 0
+    n_pos, n_neg = int(pos_mask.sum()), int(neg_mask.sum())
+
+    values = ["x", "o", "b"]
+    x_pos = np.arange(len(values))
+    w = 0.4
+
+    for ax, col in zip(axes, cells):
+        p_pos = np.array([(df.loc[pos_mask, col] == v).mean() for v in values])
+        p_neg = np.array([(df.loc[neg_mask, col] == v).mean() for v in values])
+
+        ax.bar(x_pos - w/2, p_pos, w, color="#249B34", alpha=0.85,
+               label=f"P(val | positive), n={n_pos}")
+        ax.bar(x_pos + w/2, p_neg, w, color="#C44E52", alpha=0.85,
+               label=f"P(val | negative), n={n_neg}")
+
+        for i in range(len(values)):
+            diff = p_pos[i] - p_neg[i]
+            if abs(diff) >= 0.05:
+                y = max(p_pos[i], p_neg[i]) + 0.01
+                ax.text(i, y, f"{diff:+.2f}", ha="center", va="bottom",
+                        fontsize=15, color="#7B1E1E")
+
+        ax.set_xticks(x_pos)
+        ax.set_xticklabels(values, fontsize=15)
+        ax.set_title(col, fontsize=15)
+        ax.set_ylabel("P(value | class)", fontsize=15)
+        ax.tick_params(labelsize=15)
+
+    for ax in axes[len(cells):]:
+        ax.axis("off")
+    axes[0].legend(fontsize=12, loc="upper right")
+    fig.suptitle(f"P(value | positive) vs P(value | negative)  "
+                 f"(positive n={n_pos}, negative n={n_neg})", fontsize=11)
+    fig.tight_layout()
+    return fig

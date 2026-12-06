@@ -68,3 +68,14 @@ def load_german_credit(path: str | Path) -> pd.DataFrame:
     df["class"] = df["class"].map({1: 1, 2: 0}).astype(int)
 
     return df
+
+COLUMNS_TTT = [
+    "top_left", "top_middle", "top_right",
+    "middle_left", "middle_middle", "middle_right",
+    "bottom_left", "bottom_middle", "bottom_right",
+    "class",
+]
+def load_tic_tac_toe(path):
+    df = pd.read_csv(path, header=None, names=COLUMNS_TTT)
+    df["class"] = df["class"].map({"positive": 1, "negative": 0})
+    return df
