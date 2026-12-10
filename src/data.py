@@ -43,7 +43,7 @@ NUMERIC_COLUMNS = [
 CATEGORICAL_COLUMNS = [c for c in COLUMNS if c not in NUMERIC_COLUMNS + ["class"]]
 
 
-def load_german_credit(path: str | Path) -> pd.DataFrame:
+def load_german_credit(path = "german_data.csv"):
     """Загружает German Credit
 
     Returns
@@ -76,9 +76,9 @@ COLUMNS_TTT = [
     "bottom_left", "bottom_middle", "bottom_right",
     "class",
 ]
-def load_tic_tac_toe(path):
+def load_tic_tac_toe(path = "tic-tac-toe_data.csv"):
     df = pd.read_csv(path, header=None, names=COLUMNS_TTT)
     df["class"] = df["class"].map({"positive": 1, "negative": 0})
-    cat_c = [0, df.shape[1]]
+    cat_c = list(range(df.shape[1])) 
     num_c = []
     return df, cat_c, num_c
