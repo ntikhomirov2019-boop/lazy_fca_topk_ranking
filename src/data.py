@@ -66,8 +66,9 @@ def load_german_credit(path: str | Path) -> pd.DataFrame:
             f"Ожидались значения target 1/2, найдены: {sorted(df['class'].unique())}"
         )
     df["class"] = df["class"].map({1: 1, 2: 0}).astype(int)
-
-    return df
+    cat_c = [0, 2, 3, 5, 6, 8, 9, 11, 13, 14, 16, 18, 19]
+    num_c = [1, 4, 7, 10, 12, 15, 17]
+    return df, cat_c, num_c
 
 COLUMNS_TTT = [
     "top_left", "top_middle", "top_right",
@@ -78,4 +79,6 @@ COLUMNS_TTT = [
 def load_tic_tac_toe(path):
     df = pd.read_csv(path, header=None, names=COLUMNS_TTT)
     df["class"] = df["class"].map({"positive": 1, "negative": 0})
-    return df
+    cat_c = [0, df.shape[1]]
+    num_c = []
+    return df, cat_c, num_c
