@@ -5,10 +5,12 @@ from collections import Counter
 
 class Lazy_FCA():
     
-    def fit(self, X, y):
+    def fit(self, X, y, numeric_cols, categorical_cols):
         self.X_train = X.copy()
         self.y_train = y.copy()
         self.positive_train_mask = (self.y_train == 1)
+        self.numeric_cols = numeric_cols
+        self.categorical_cols = categorical_cols
 
     def get_params(self, deep=True):
         return {}
@@ -22,17 +24,31 @@ class Lazy_FCA():
         self.min_precision = min_precision
 
     def create_description(self, q, g):
-        pattern = {j : qj for j, (qj, gj) in enumerate(zip(q, g)) if qj == gj}
+        pattern = {}
+
+        for j, (qj, gj) in enumerate(zip(q, g)):
+            if j in self.numeric_cols:
+                qj, gj = float(qj), float(gj)
+                pattern[j] = (min(qj, gj), max(qj, gj))
+
+            elif j in self.categorical_cols and qj == gj:
+                pattern[j] = qj
+
         return pattern
 
     def calculate_matches(self, description, x):
         mask = np.ones(len(x), dtype=bool)
-        for pos, value in description.items():
-            mask &= (x[:, pos] == value)
-    
-        num_matches = np.count_nonzero(mask)
 
-        return num_matches
+        for pos, value in description.items():
+            if pos in self.numeric_cols:
+                low, high = value
+                column = x[:, pos].astype(float)
+                mask &= (column >= low) & (column <= high)
+
+            elif pos in self.categorical_cols:
+                mask &= (x[:, pos] == value)
+
+        return np.count_nonzero(mask)
 
     def calculate_p_value(self, supporters, opposers, num_own, num_other):
         return hypergeom.sf(
