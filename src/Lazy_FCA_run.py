@@ -5,13 +5,12 @@ from Lazy_FCA_class import Lazy_FCA
 from sklearn.metrics import f1_score
 from sklearn.model_selection import GridSearchCV
 from sklearn.metrics import accuracy_score
+from data import load_german_credit, load_tic_tac_toe
 
-df = pd.read_csv("tic-tac-toe_data.csv", header = None, names = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "class"])
-
-feature_cols = df.columns.drop("class")
+df = load_tic_tac_toe("tic-tac-toe_data.csv")
 
 X = np.array(df.drop(columns="class"))
-y = np.array(df["class"].map({"negative": 0, "positive": 1}))
+y = np.array(df["class"])
 
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
 
@@ -75,7 +74,7 @@ grid = GridSearchCV(
     n_jobs=-1,
 )
 
-grid.fit(X_train, y_train)
+#grid.fit(X_train, y_train)
 
 print(grid.best_params_)
 print(grid.best_score_)
