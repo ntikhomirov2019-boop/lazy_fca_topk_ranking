@@ -51,11 +51,8 @@ class Lazy_FCA():
         return np.count_nonzero(mask)
 
     def calculate_p_value(self, supporters, opposers, num_own, num_other):
-        return hypergeom.sf(
-        supporters - 2,
-        num_own + num_other - 1,
-        num_own - 1,
-        supporters + opposers - 1)
+
+        return hypergeom.sf(supporters - 2, num_own + num_other - 1, num_own - 1, supporters + opposers - 1)
 
 
     def create_candidate (self, x_train, query, mask):
@@ -67,29 +64,14 @@ class Lazy_FCA():
 
         candidate_negative = {'label': 'negative', 'counts': {}}
 
-        seen = set()
-        
         for i in range(len( x_train_positive)):
             g =  x_train_positive[i]
             description = self.create_description(query, g)
-            key = tuple(description.items())
-            if key in seen:
-                continue
-            seen.add(key)
             candidate_positive['counts'][i] = (self.calculate_matches(description, x_train_positive), self.calculate_matches(description,  x_train_negative))
-
-
-        seen = set()
 
         for i in range(len(x_train_negative)):
             g = x_train_negative[i]
             description = self.create_description(query, g)
-
-            key = tuple(description.items())
-            if key in seen:
-                continue
-            seen.add(key)
-
             candidate_negative['counts'][i] = (self.calculate_matches(description, x_train_negative), self.calculate_matches(description, x_train_positive))
 
         return candidate_positive, candidate_negative
@@ -102,14 +84,12 @@ class Lazy_FCA():
             tp, fp = np.array(list(candidate['counts'].values())).T
             support =  tp/num_positive
             precision = tp/(tp+fp)
-            metric = tp/(2*num_positive) - fp/(2*num_negative) + 0.5
             p_value = self.calculate_p_value(supporters=tp, opposers=fp, num_own=num_positive, num_other=num_negative)
     
         else:
             tn, fn = np.array(list(candidate['counts'].values())).T
             support =  tn/num_negative
             precision = tn/(tn+fn)
-            metric = tn/(2*num_negative) - fn/(2*num_positive) + 0.5  
             p_value = self.calculate_p_value(supporters=tn, opposers=fn, num_own=num_negative, num_other=num_positive)
         
         result = {candidate['label']: {i: {
@@ -127,20 +107,15 @@ class Lazy_FCA():
             supporters,
             opposers)}}
 
-
         return result
 
     
     def top_k_candidates_shared_pool(self, result, k=10, min_precision=0.7):
-        if k < 0:
-            raise ValueError("k должен быть неотрицательным")
 
-        candidates = [
-            {'label': label, 'id': i, **metrics}
+        candidates = [{'label': label, 'id': i, **metrics}
             for label, pool in result.items()
             for i, metrics in pool.items()
-            if metrics['precision'] >= min_precision
-        ]
+            if metrics['precision'] >= min_precision]
 
         return sorted(candidates, key=lambda candidate: candidate['p_value'])[:k]
 
@@ -152,19 +127,14 @@ class Lazy_FCA():
         votes = Counter(c['label'] for c in top_candidates)
         max_votes = max(votes.values())
 
-        winners = [
-            label for label, count in votes.items()
-            if count == max_votes
-        ]
+        winners = [label for label, count in votes.items() if count == max_votes]
 
         return winners[0] if len(winners) == 1 else None
 
     def predict(self, query):
         positive, negative = self.create_candidate(self.X_train, query, self.positive_train_mask)
 
-        result = {
-            **self.calculate_metrics(self.X_train, self.positive_train_mask, positive),
-        **self.calculate_metrics(self.X_train, self.positive_train_mask, negative)}
+        result = {**self.calculate_metrics(self.X_train, self.positive_train_mask, positive), **self.calculate_metrics(self.X_train, self.positive_train_mask, negative)}
 
         top = self.top_k_candidates_shared_pool(result, self.k, self.min_precision)
 

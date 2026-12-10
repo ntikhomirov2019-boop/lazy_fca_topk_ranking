@@ -29,30 +29,18 @@ def validation(loader, k_list, min_precision_list):
 
 
     model = grid.best_estimator_
-    print(grid.best_params_)
-    print(grid.best_score_)
-
+    print("Best params: ", grid.best_params_)
+    print('F1 on validation: ', grid.best_score_)
 
     pred = np.array([model.predict(q) for q in X_test], dtype=object)
     mask = pred != None
-    print(f"Не прошли контроль: {(~mask).sum()} из {len(pred)} ({(~mask).mean():.2%})")
+    print(f"Did not pass inspection : {(~mask).sum()} из {len(pred)} ({(~mask).mean():.2%})")
 
     y_true = np.asarray(y_test)[mask]
     y_pred = pred[mask].astype(int)
 
-    print("Accuracy:", accuracy_score(y_true, y_pred))
-    print("Balanced accuracy:", balanced_accuracy_score(y_true, y_pred))
-    print("F1:", f1_score(y_true, y_pred, zero_division=0))
+    print("Accuracy on test: ", accuracy_score(y_true, y_pred))
+    print("Balanced accuracy on test: ", balanced_accuracy_score(y_true, y_pred))
+    print("F1 on test:", f1_score(y_true, y_pred, zero_division=0))
 
-    results = pd.DataFrame(grid.cv_results_)
-
-    print(
-    results[
-        ['param_k', 'param_min_precision',
-         'mean_test_score', 'std_test_score']
-    ].sort_values('mean_test_score', ascending=False).to_string(index=False)
-    )
-    print("Категориальные:", cat_c)
-    print("Числовые:", num_c)
-    print("Первая строка:", X_train[0])
-
+    return model 
