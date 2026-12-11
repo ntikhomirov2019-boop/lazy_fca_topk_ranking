@@ -4,9 +4,9 @@ Binary classification using Lazy Formal Concept Analysis (FCA) with top-k candid
 
 ## Authors
 
-Nikita Tikhomirov - dataset selection, EDA, visualization, baselines, report
+Nikita Tikhomirov - dataset selection, EDA, baselines, report, presentation
 
-Roman Kuznetsov - algorithm implementation, statistics
+Roman Kuznetsov - dataset selection, algorithm implementation, experiments, statistics
 
 ## Task
 
@@ -31,21 +31,26 @@ The datasets have been placed in /src:
 
 ```
 ├── reports/
-│   ├──
+│   ├──final_lazy_fca_topk_ranking_pres.pptx
+│   └── lazy_fca_report.pdf
 ├── notebooks/
 │   ├── 01_eda_german_credit.ipynb
 │   ├── 02_eda_tic_tac_toe.ipynb
 │   ├── 03_baselines.ipynb    # kNN, LogReg, RF
-│   └── 04_topk_lazy_fca.ipynb # Main lazy FCA pipeline
+│   └── 04_topk_lazy_fca.ipynb # deprecated
 ├── src/
 │   ├── __init__.py
 │   ├── data.py               # Dataset loaders
 │   ├── descriptions.py       # Description space
 │   ├── plots_for_eda.py      # Visualization helpers
 │   ├── Lazy_FCA_class.py
-│   ├── Lazy_FCA_run.py
+│   ├── Lazy_FCA_experiment.py
+│   ├── Lazy_FCA_validation.py
 |   ├── tic-tac-toe_data.csv
-│   └── german_data.csv
+│   ├── german_data.csv
+│   ├── experiment_results.txt
+│   ├── best_tic_tac_toe_params.json
+│   └── best_german_credit_params.json
 ├── .gitignore
 ├── README.md
 └── requirements.txt
