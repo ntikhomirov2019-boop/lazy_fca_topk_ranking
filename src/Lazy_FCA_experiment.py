@@ -12,10 +12,8 @@ def show_metric(model, X_test, y_test, p=True):
     mask = pred != None
 
     if p:
-        print(
-            f"Отказы: {(~mask).sum()} из {len(pred)} "
-            f"({(~mask).mean():.2%})"
-        )
+        print(f"Отказы: {(~mask).sum()} из {len(pred)} "
+            f"({(~mask).mean():.2%})")
 
     if not mask.any():
         if p:
@@ -41,18 +39,11 @@ def experiment(loader, params_file, name):
     X = np.array(df.drop(columns="class"))
     y = np.array(df["class"])
 
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, random_state=42, stratify=y
-    )
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
 
     model = Lazy_FCA()
-    model.fit(
-        X_train, y_train,
-        categorical_cols=cat_c,
-        numeric_cols=num_c,
-    )
+    model.fit(X_train, y_train, categorical_cols=cat_c, numeric_cols=num_c)
 
-    # 1. Best params на shared
     with open(params_file, encoding="utf-8") as f:
         params = json.load(f)
 
@@ -60,26 +51,17 @@ def experiment(loader, params_file, name):
     model.set_parameters(**params)
 
     print("Результат с best_params:", params)
-    print(
-        "Основная политика — shared: "
-        "кандидаты обоих классов конкурируют в общем top-k.\n"
-    )
+    print("Основная политика — shared: "
+        "кандидаты обоих классов конкурируют в общем top-k.\n")
     show_metric(model, X_test, y_test)
 
-    # 2. Пять разных разбиений с best_params
     print("\nShared с best_params на 5 разных разбиениях:")
     f1_list = []
 
     for seed in range(5):
-        X_train_i, X_test_i, y_train_i, y_test_i = train_test_split(
-            X, y, test_size=0.2, random_state=seed, stratify=y
-        )
+        X_train_i, X_test_i, y_train_i, y_test_i = train_test_split(X, y, test_size=0.2, random_state=seed, stratify=y)
 
-        model.fit(
-            X_train_i, y_train_i,
-            categorical_cols=cat_c,
-            numeric_cols=num_c,
-        )
+        model.fit(X_train_i, y_train_i, categorical_cols=cat_c, numeric_cols=num_c)
 
         print(f"\nrandom_state={seed}")
         f1_list.append(show_metric(model, X_test_i, y_test_i))
@@ -92,39 +74,26 @@ def experiment(loader, params_file, name):
         print("Std F1:", np.std(valid_f1))
         print(f"Разбиений с определённым F1: {len(valid_f1)}/5\n")
 
-    # Восстанавливаем исходное обучение
-    model.fit(
-        X_train, y_train,
-        categorical_cols=cat_c,
-        numeric_cols=num_c,
-    )
+    model.fit(X_train, y_train, categorical_cols=cat_c, numeric_cols=num_c)
 
-    # 3. Shared при разных k
     print("\nShared: влияние k при min_precision=0.9")
 
     for k in [1, 3, 5, 7, 10, 15, 20, 25]:
-        model.set_parameters(
-            k=k, min_precision=0.9, policy="shared"
-        )
+        model.set_parameters(k=k, min_precision=0.9, policy="shared")
 
         print(f"\nk={k}")
         show_metric(model, X_test, y_test)
 
-    # 4. Сравнение политик
     print("\nСравнение политик: k=10, min_precision=0.9")
 
     for policy in ["shared", "per_class", "random"]:
-        model.set_parameters(
-            k=10, min_precision=0.9, policy=policy
-        )
+        model.set_parameters(k=10, min_precision=0.9, policy=policy)
 
         print(f"\nPolicy: {policy}")
         show_metric(model, X_test, y_test)
 
-    # 5. Кандидаты для трёх объектов
-    model.set_parameters(
-        k=5, min_precision=0.9, policy="shared"
-    )
+
+    model.set_parameters(k=5, min_precision=0.9, policy="shared")
 
     print("\nInformation about candidates:")
 
@@ -138,16 +107,8 @@ def experiment(loader, params_file, name):
 
 with open("experiment_results.txt", "w", encoding="utf-8") as output:
     with redirect_stdout(output):
-        experiment(
-            load_tic_tac_toe,
-            "best_tic_tac_toe_params.json",
-            "Tic-Tac-Toe",
-        )
+        experiment(load_tic_tac_toe, "best_tic_tac_toe_params.json", "Tic-Tac-Toe")
 
-        experiment(
-            load_german_credit,
-            "best_german_credit_params.json",
-            "German Credit",
-        )
+        experiment(load_german_credit, "best_german_credit_params.json", "German Credit",)
 
 print("Результаты сохранены в experiment_results.txt")
